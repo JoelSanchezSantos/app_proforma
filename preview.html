@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SurAndino – Proformas</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+  :root {
+    --verde: #2e7d32;
+    --verde-claro: #388e3c;
+    --verde-bg: #f1f8e9;
+    --naranja: #f57f17;
+    --naranja-claro: #fdd835;
+    --bg: #f4f7f0;
+    --blanco: #ffffff;
+    --gris: #6b7280;
+    --gris-claro: #e0e9d8;
+    --sombra: 0 4px 24px rgba(46,125,50,0.10);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);
+    min-height:100vh;
+    color:#222;
+  }
+
+  #loginScreen {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:20px;
+    background:linear-gradient(135deg,#1b5e20 0%,#2e7d32 55%,#388e3c 100%);
+  }
+
+  .login-card {
+    background:#fff;
+    border-radius:24px;
+    padding:48px 44px;
+    width:100%;
+    max-width:420px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+    text-align:center;
+  }
+
+  .login-logo svg { width:86px; height:86px; }
+
+  .login-brand {
+    font-family:'Playfair Display',serif;
+    font-size:2rem;
+    color:var(--verde);
+    letter-spacing:-0.5px;
+    margin-top:4px;
+  }
+
+  .login-sub {
+    color:var(--naranja);
+    font-size:0.8rem;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-bottom:28px;
+    font-weight:600;
+  }
+
+  .input-group { margin-bottom:16px; text-align:left; }
+
+  .input-group label {
+    display:block;
+    font-size:0.75rem;
+    font-weight:700;
+    color:var(--verde);
+    letter-spacing:0.8px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+
+  .input-group input {
+    width:100%;
+    padding:12px 16px;
+    border:2px solid var(--gris-claro);
+    border-radius:10px;
+    font-family:'DM Sans',sans-serif;
+    font-size:0.95rem;
+    color:#222;
+    transition:border-color 0.2s;
+    outline:none;
+  }
+
+  .input-group input:focus { border-color:var(--verde-claro); }
+
+  .btn-primary {
+    width:100%;
+    padding:14px;
+    background:linear-gradient(135deg,var(--verde) 0%,var(--verde-claro) 100%);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    font-family:'DM Sans',sans-serif;
+    font-size:1rem;
+    font-weight:700;
+    cursor:pointer;
+    letter-spacing:0.5px;
+    margin-top:8px;
+    box-shadow:0 4px 16px rgba(46,125,50,0.35);
+    transition:transform 0.15s,box-shadow 0.15s;
+  }
+
+  .btn-primary:hover {
+    transform:translateY(-1px);
+    box-shadow:0 6px 20px rgba(46,125,50,0.45);
+  }
+
+  .error-msg {
+    color:#dc2626;
+    font-size:0.82rem;
+    margin-top:10px;
+    display:none;
+  }
+
+  .login-hint {
+    margin-top:18px;
+    font-size:0.78rem;
+    color:#9ca3af;
+    background:#f9fafb;
+    border-radius:8px;
+    padding:10px 14px;
+    border:1px dashed #d1d5db;
+    text-align:left;
+  }
+
+  .login-hint strong { color:var(--verde); }
+
+  #appScreen { display:none; min-height:100vh; }
+
+  .navbar {
+    background:#fff;
+    border-bottom:2px solid var(--gris-claro);
+    padding:0 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:64px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.06);
+    position:sticky;
+    top:0;
+    z-index:100;
+  }
+
+  .navbar-brand { display:flex; align-items:center; gap:12px; }
+  .navbar-brand svg { width:38px; height:38px; }
+
+  .navbar-title {
+    font-family:'Playfair Display',serif;
+    font-size:1.35rem;
+    color:var(--verde);
+  }
+
+  .navbar-title span {
+    color:var(--naranja);
+    font-size:0.68rem;
+    display:block;
+    font-family:'DM Sans',sans-serif;
+    font-weight:600;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin-top:-4px;
+  }
+
+  .btn-logout {
+    background:none;
+    border:2px solid var(--gris-claro);
+    color:var(--gris);
+    padding:8px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-family:'DM Sans',sans-serif;
+    font-size:0.85rem;
+    font-weight:500;
+    transition:all 0.2s;
+  }
+
+  .btn-logout:hover {
+    border-color:#dc2626;
+    color:#dc2626;
+  }
+
+  .main-content {
+    max-width:880px;
+    margin:36px auto;
+    padding:0 20px 60px;
+  }
+
+  .page-header { margin-bottom:28px; }
+
+  .page-header h1 {
+    font-family:'Playfair Display',serif;
+    font-size:1.9rem;
+    color:#1b5e20;
+  }
+
+  .page-header p {
+    color:var(--gris);
+    margin-top:5px;
+  }
+
+  .server-alert {
+    background:#d1f2e1;
+    border:1px solid #28a745;
+    border-radius:10px;
+    padding:12px 16px;
+    margin-bottom:18px;
+    font-size:0.85rem;
+    color:#155724;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .server-dot {
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#28a745;
+    flex-shrink:0;
+  }
+
+  .card {
+    background:#fff;
+    border-radius:18px;
+    padding:32px;
+    box-shadow:var(--sombra);
+    margin-bottom:20px;
+  }
+
+  .card-title {
+    font-size:0.72rem;
+    font-weight:800;
+    color:var(--verde);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .card-title::before {
+    content:'';
+    width:4px;
+    height:16px;
+    background:var(--naranja);
+    border-radius:2px;
+  }
+
+  .form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+
+  .form-grid .full { grid-column:1/-1; }
+
+  .form-field {
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+  }
+
+  .form-field label {
+    font-size:0.75rem;
+    font-weight:700;
+    color:#1b5e20;
+    text-transform:uppercase;
+    letter-spacing:0.7px;
+  }
+
+  .form-field input,
+  .form-field select {
+    padding:10px 13px;
+    border:2px solid var(--gris-claro);
+    border-radius:9px;
+    font-family:'DM Sans',sans-serif;
+    font-size:0.9rem;
+    color:#222;
+    outline:none;
+    transition:border-color 0.2s;
+    background:#fff;
+  }
+
+  .form-field input:focus,
+  .form-field select:focus {
+    border-color:var(--verde-claro);
+  }
+
+  .productos-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+
+  .btn-add {
+    background:var(--naranja);
+    color:#fff;
+    border:none;
+    padding:8px 16px;
+    border-radius:8px;
+    font-family:'DM Sans',sans-serif;
+    font-size:0.83rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:background 0.2s;
+  }
+
+  .btn-add:hover { background:#e65100; }
+
+  .tabla-wrap {
+    overflow-x:auto;
+    border-radius:10px;
+    border:2px solid var(--gris-claro);
+  }
+
+  table { width:100%; border-collapse:collapse; }
+
+  thead tr {
+    background:var(--verde);
+    color:#fff;
+  }
+
+  thead th {
+    padding:10px 12px;
+    font-size:0.72rem;
+    font-weight:800;
+    letter-spacing:0.8px;
+    text-transform:uppercase;
+    text-align:center;
+  }
+
+  tbody tr {
+    border-bottom:1px solid var(--gris-claro);
+    transition:background 0.12s;
+  }
+
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:nth-child(odd) { background:var(--verde-bg); }
+  tbody tr:nth-child(even) { background:#fff; }
+  tbody tr:hover { filter:brightness(0.97); }
+
+  tbody td { padding:7px 9px; }
+
+  tbody td input,
+  tbody td select {
+    width:100%;
+    padding:7px 9px;
+    border:1.5px solid var(--gris-claro);
+    border-radius:7px;
+    font-family:'DM Sans',sans-serif;
+    font-size:0.87rem;
+    color:#222;
+    outline:none;
+    transition:border-color 0.2s;
+    background:transparent;
+    min-width:55px;
+  }
+
+  tbody td input:focus,
+  tbody td select:focus {
+    border-color:var(--verde-claro);
+    background:#fff;
+  }
+
+  .td-total {
+    font-weight:700;
+    color:#1b5e20;
+    font-size:0.88rem;
+    padding:7px 12px;
+    white-space:nowrap;
+    text-align:right;
+  }
+
+  .btn-del {
+    background:#fee2e2;
+    color:#dc2626;
+    border:none;
+    width:26px;
+    height:26px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:1rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background 0.2s;
+    margin:auto;
+  }
+
+  .btn-del:hover { background:#fca5a5; }
+
+  .totales-row {
+    display:flex;
+    justify-content:flex-end;
+    margin-top:14px;
+  }
+
+  .totales-box {
+    background:var(--verde);
+    color:#fff;
+    padding:12px 22px;
+    border-radius:12px;
+    text-align:right;
+  }
+
+  .totales-box .label {
+    font-size:0.72rem;
+    opacity:0.8;
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+
+  .totales-box .monto {
+    font-family:'Playfair Display',serif;
+    font-size:1.5rem;
+    margin-top:2px;
+    letter-spacing:-0.5px;
+  }
+
+  .acciones {
+    display:flex;
+    justify-content:flex-end;
+    gap:12px;
+    margin-top:24px;
+  }
+
+  .btn-secondary {
+    padding:12px 22px;
+    border:2px solid var(--verde-claro);
+    background:none;
+    color:var(--verde);
+    border-radius:11px;
+    font-family:'DM Sans',sans-serif;
+    font-size:0.92rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+
+  .btn-secondary:hover { background:var(--gris-claro); }
+
+  .btn-pdf {
+    padding:12px 26px;
+    background:linear-gradient(135deg,var(--verde) 0%,var(--verde-claro) 100%);
+    color:#fff;
+    border:none;
+    border-radius:11px;
+    font-family:'DM Sans',sans-serif;
+    font-size:0.92rem;
+    font-weight:700;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    box-shadow:0 4px 16px rgba(46,125,50,0.35);
+    transition:transform 0.15s,box-shadow 0.15s;
+  }
+
+  .btn-pdf:hover {
+    transform:translateY(-1px);
+    box-shadow:0 6px 20px rgba(46,125,50,0.45);
+  }
+
+  .btn-pdf:disabled {
+    opacity:0.6;
+    cursor:not-allowed;
+    transform:none;
+  }
+
+  .toast {
+    position:fixed;
+    bottom:28px;
+    right:28px;
+    background:var(--verde);
+    color:#fff;
+    padding:13px 22px;
+    border-radius:12px;
+    font-weight:600;
+    font-size:0.88rem;
+    box-shadow:0 8px 24px rgba(0,0,0,0.2);
+    opacity:0;
+    transform:translateY(10px);
+    transition:all 0.3s;
+    z-index:999;
+  }
+
+  .toast.show {
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  .toast.error { background:#dc2626; }
+
+  @media(max-width:600px){
+    .form-grid{grid-template-columns:1fr;}
+    .card{padding:20px 14px;}
+    .acciones{flex-direction:column;}
+    .btn-pdf,.btn-secondary{width:100%;justify-content:center;}
+    .navbar{padding:0 14px;}
+  }
+</style>
+</head>
+<body>
+
+<svg style="display:none">
+  <symbol id="logo-svg" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="46" fill="none" stroke="#f57f17"
+            stroke-width="7" stroke-dasharray="160 30" stroke-linecap="round"/>
+    <ellipse cx="35" cy="62" rx="20" ry="28" fill="#388e3c" transform="rotate(-25 35 62)"/>
+    <ellipse cx="65" cy="62" rx="20" ry="28" fill="#2e7d32" transform="rotate(25 65 62)"/>
+    <ellipse cx="50" cy="58" rx="14" ry="24" fill="#66bb6a"/>
+    <circle cx="50" cy="38" r="10" fill="#fdd835"/>
+  </symbol>
+</svg>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg><use href="#logo-svg"/></svg>
+    </div>
+    <div class="login-brand">SurAndino</div>
+    <div class="login-sub">Productos Naturales</div>
+
+    <div class="input-group">
+      <label>Usuario</label>
+      <input type="text" id="loginUser" placeholder="surandino" autocomplete="username" />
+    </div>
+    <div class="input-group">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••"
+             autocomplete="current-password"
+             onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+
+    <button class="btn-primary" onclick="doLogin()">Ingresar →</button>
+    <div class="error-msg" id="loginError">Usuario o contraseña incorrectos.</div>
+
+    <div class="login-hint">
+      <strong>Usuario:</strong> surandino &nbsp;|&nbsp; <strong>Clave:</strong> sur2025
+    </div>
+  </div>
+</div>
+
+<div id="appScreen">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <svg><use href="#logo-svg"/></svg>
+      <div class="navbar-title">
+        SurAndino
+        <span>Productos Naturales</span>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="doLogout()">⏻ Salir</button>
+  </nav>
+
+  <div class="main-content">
+    <div class="page-header">
+      <h1>Nueva Proforma</h1>
+      <p>Completa el formulario y descarga el PDF directamente desde el navegador.</p>
+    </div>
+   
+
+    <div class="card">
+      <div class="card-title">Datos del cliente</div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Nombre del cliente</label>
+          <input type="text" id="cliente" placeholder="Ej: Alberto Quispe" />
+        </div>
+        <div class="form-field">
+          <label>Fecha</label>
+          <input type="date" id="fecha" />
+        </div>
+        <div class="form-field">
+          <label>RUC / DNI</label>
+          <input type="text" id="ruc" placeholder="Ej: 20512345678" />
+        </div>
+        <div class="form-field">
+          <label>N° de proforma</label>
+          <input type="text" id="nproforma" placeholder="Ej: 001-2025" />
+        </div>
+        <div class="form-field full">
+          <label>Dirección / Referencia</label>
+          <input type="text" id="direccion" placeholder="Ej: Av. Los Incas 123, Lima" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="productos-header">
+        <div class="card-title" style="margin-bottom:0">Productos</div>
+        <button class="btn-add" onclick="agregarFila()">+ Agregar producto</button>
+      </div>
+
+      <div class="tabla-wrap">
+        <table id="tablaProductos">
+          <thead>
+            <tr>
+              <th style="min-width:75px">Cant.</th>
+              <th style="min-width:80px">Unidad</th>
+              <th style="min-width:210px">Descripción</th>
+              <th style="min-width:110px">P. Unitario (S/)</th>
+              <th style="min-width:110px">P. Total</th>
+              <th style="width:36px"></th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTabla"></tbody>
+        </table>
+      </div>
+
+      <div class="totales-row">
+        <div class="totales-box">
+          <div class="label">Total General</div>
+          <div class="monto" id="totalGeneral">S/ 0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Datos de pago</div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Cuenta BCP</label>
+          <input type="text" id="bcp_num" value="1912585151035" />
+        </div>
+        <div class="form-field">
+          <label>Titular BCP</label>
+          <input type="text" id="bcp_tit" value="PRODUCTOS NATURALES SUR ANDINO SAC" />
+        </div>
+        <div class="form-field">
+          <label>Yape – Número</label>
+          <input type="text" id="yape_num" value="996979295" />
+        </div>
+        <div class="form-field">
+          <label>Titular Yape</label>
+          <input type="text" id="yape_tit" value="PRODUCTOS NATURALES SUR ANDINO SAC" />
+        </div>
+        <div class="form-field full">
+          <label>Observaciones</label>
+          <input type="text" id="obs" placeholder="Condiciones de entrega, plazos, etc." />
+        </div>
+      </div>
+    </div>
+
+    <div class="acciones">
+      <button class="btn-secondary" onclick="limpiar()">↺ Limpiar</button>
+      <button class="btn-pdf" id="btnPdf" onclick="descargarPDF()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14,2 14,8 20,8"/>
+          <line x1="12" y1="12" x2="12" y2="18"/>
+          <polyline points="9,15 12,18 15,15"/>
+        </svg>
+        Descargar PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const USUARIO = 'surandino';
+const CLAVE = 'sur2025';
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+
+  if (u === USUARIO && p === CLAVE) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    iniciarApp();
+  } else {
+    err.style.display = 'block';
+    setTimeout(() => err.style.display = 'none', 3000);
+  }
+}
+
+function doLogout() {
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function iniciarApp() {
+  document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+  const n = String(Math.floor(Math.random() * 900) + 100).padStart(3, '0');
+  document.getElementById('nproforma').value = `${n}-${new Date().getFullYear()}`;
+
+  if (!document.getElementById('cuerpoTabla').rows.length) {
+    agregarFila();
+    agregarFila();
+  }
+}
+
+let filaId = 0;
+
+function agregarFila() {
+  filaId++;
+  const tbody = document.getElementById('cuerpoTabla');
+  const tr = document.createElement('tr');
+  tr.id = `fila-${filaId}`;
+  const fid = filaId;
+
+  tr.innerHTML = `
+    <td>
+      <input type="number" min="0" step="0.01" value="1" id="cant-${fid}" oninput="calcularFila(${fid})" />
+    </td>
+    <td>
+      <select id="uni-${fid}">
+        <option>KG</option>
+        <option>Bolsa</option>
+        <option>Caja</option>
+        <option>Unidad</option>
+        <option>Litro</option>
+        <option>Otro</option>
+      </select>
+    </td>
+    <td>
+      <input type="text" placeholder="Descripción del producto" id="desc-${fid}" />
+    </td>
+    <td>
+      <input type="number" min="0" step="0.01" value="0" id="pu-${fid}" oninput="calcularFila(${fid})" />
+    </td>
+    <td class="td-total" id="pt-${fid}">S/ 0.00</td>
+    <td style="text-align:center;">
+      <button class="btn-del" onclick="eliminarFila(${fid})">×</button>
+    </td>
+  `;
+
+  tbody.appendChild(tr);
+  calcularTotal();
+}
+
+function eliminarFila(id) {
+  document.getElementById(`fila-${id}`)?.remove();
+  calcularTotal();
+}
+
+function calcularFila(id) {
+  const cant = parseFloat(document.getElementById(`cant-${id}`)?.value) || 0;
+  const pu = parseFloat(document.getElementById(`pu-${id}`)?.value) || 0;
+  document.getElementById(`pt-${id}`).textContent = fmt(cant * pu);
+  calcularTotal();
+}
+
+function calcularTotal() {
+  let total = 0;
+  document.querySelectorAll('[id^="pt-"]').forEach(td => {
+    total += parseFloat(td.textContent.replace('S/ ', '').replace(/,/g, '')) || 0;
+  });
+  document.getElementById('totalGeneral').textContent = fmt(total);
+  return total;
+}
+
+function fmt(n) {
+  return 'S/ ' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function limpiar() {
+  ['cliente', 'ruc', 'direccion', 'obs'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+
+  document.getElementById('cuerpoTabla').innerHTML = '';
+  filaId = 0;
+  agregarFila();
+  agregarFila();
+  calcularTotal();
+  toast('Formulario limpiado ✓');
+}
+
+function recolectarProductos() {
+  const productos = [];
+
+  document.querySelectorAll('#cuerpoTabla tr').forEach(tr => {
+    const id = tr.id.split('-')[1];
+    const cant = parseFloat(document.getElementById(`cant-${id}`)?.value) || 0;
+    const uni = document.getElementById(`uni-${id}`)?.value || '';
+    const desc = document.getElementById(`desc-${id}`)?.value.trim() || '';
+    const pu = parseFloat(document.getElementById(`pu-${id}`)?.value) || 0;
+
+    if (desc || cant > 0) {
+      productos.push({
+        cant,
+        uni,
+        desc,
+        pu,
+        pt: cant * pu
+      });
+    }
+  });
+
+  return productos;
+}
+
+function limpiarNombreArchivo(texto) {
+  return (texto || 'sin_nombre')
+    .replace(/[^\w\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .substring(0, 40);
+}
+
+function drawLogo(doc, x, y, scale = 1) {
+  doc.setDrawColor(245, 127, 23);
+  doc.setLineWidth(1.2);
+  doc.circle(x + 10 * scale, y + 10 * scale, 9 * scale);
+
+  doc.setFillColor(56, 142, 60);
+  doc.circle(x + 7 * scale, y + 13 * scale, 2.8 * scale, 'F');
+
+  doc.setFillColor(46, 125, 50);
+  doc.circle(x + 13 * scale, y + 13 * scale, 2.8 * scale, 'F');
+
+  doc.setFillColor(102, 187, 106);
+  doc.circle(x + 10 * scale, y + 12 * scale, 2.3 * scale, 'F');
+
+  doc.setFillColor(253, 216, 53);
+  doc.circle(x + 10 * scale, y + 6 * scale, 2 * scale, 'F');
+}
+
+async function descargarPDF() {
+  const productos = recolectarProductos();
+
+  if (!productos.length) {
+    toast('Agrega al menos un producto.', true);
+    return;
+  }
+
+  const btn = document.getElementById('btnPdf');
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Generando PDF...';
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+
+    const cliente = document.getElementById('cliente').value.trim() || '-';
+    const fecha = document.getElementById('fecha').value || '-';
+    const ruc = document.getElementById('ruc').value.trim() || '-';
+    const nproforma = document.getElementById('nproforma').value.trim() || '-';
+    const direccion = document.getElementById('direccion').value.trim() || '-';
+    const bcp_num = document.getElementById('bcp_num').value.trim() || '-';
+    const bcp_tit = document.getElementById('bcp_tit').value.trim() || '-';
+    const yape_num = document.getElementById('yape_num').value.trim() || '-';
+    const yape_tit = document.getElementById('yape_tit').value.trim() || '-';
+    const obs = document.getElementById('obs').value.trim();
+
+    const total = productos.reduce((acc, p) => acc + p.pt, 0);
+
+    const verde = [46, 125, 50];
+    const verdeClaro = [56, 142, 60];
+    const naranja = [245, 127, 23];
+    const amarillo = [253, 216, 53];
+    const grisLinea = [218, 226, 214];
+    const grisFila = [241, 248, 233];
+    const negro = [34, 34, 34];
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+
+    doc.setFillColor(245, 247, 240);
+    doc.rect(0, 0, pageWidth, 297, 'F');
+
+    doc.setFillColor(...verde);
+    doc.rect(0, 0, pageWidth, 16, 'F');
+
+    drawLogo(doc, 12, 18, 1.2);
+
+    doc.setTextColor(...verde);
+    doc.setFont('times', 'bolditalic');
+    doc.setFontSize(22);
+    doc.text('SurAndino', 36, 28);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.text('Productos Naturales', 36, 34);
+
+    doc.setDrawColor(...grisLinea);
+    doc.setLineWidth(0.4);
+    doc.line(14, 40, 196, 40);
+
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(132, 20, 64, 26, 3, 3, 'FD');
+
+    doc.setDrawColor(...verde);
+    doc.setLineWidth(0.6);
+    doc.roundedRect(132, 20, 64, 26, 3, 3, 'S');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...verde);
+    doc.setFontSize(15);
+    doc.text('PROFORMA', 164, 29, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...negro);
+    doc.setFontSize(9);
+    doc.text(`N° ${nproforma}`, 164, 36, { align: 'center' });
+    doc.text(`Fecha: ${fecha}`, 164, 41, { align: 'center' });
+
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(14, 48, 182, 34, 3, 3, 'FD');
+    doc.setDrawColor(...grisLinea);
+    doc.roundedRect(14, 48, 182, 34, 3, 3, 'S');
+
+    doc.setFillColor(...naranja);
+    doc.roundedRect(14, 48, 182, 8, 3, 3, 'F');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(10);
+    doc.text('DATOS DEL CLIENTE', 20, 53.3);
+
+    doc.setTextColor(...negro);
+    doc.setFontSize(9.5);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Cliente:', 20, 63);
+    doc.setFont('helvetica', 'normal');
+    doc.text(cliente, 42, 63);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('RUC / DNI:', 20, 70);
+    doc.setFont('helvetica', 'normal');
+    doc.text(ruc, 42, 70);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Dirección:', 20, 77);
+    doc.setFont('helvetica', 'normal');
+    const direccionLines = doc.splitTextToSize(direccion, 130);
+    doc.text(direccionLines, 42, 77);
+
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(14, 88, 182, 28, 3, 3, 'FD');
+    doc.setDrawColor(...grisLinea);
+    doc.roundedRect(14, 88, 182, 28, 3, 3, 'S');
+
+    doc.setFillColor(...amarillo);
+    doc.roundedRect(14, 88, 182, 8, 3, 3, 'F');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(20, 20, 20);
+    doc.setFontSize(10);
+    doc.text('DATOS DE PAGO', 20, 93.3);
+
+    doc.setTextColor(...negro);
+    doc.setFontSize(9.2);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('BCP:', 20, 103);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`${bcp_num}  -  ${bcp_tit}`, 33, 103);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Yape:', 20, 110);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`${yape_num}  -  ${yape_tit}`, 33, 110);
+
+    const bodyRows = productos.map(p => [
+      String(p.cant),
+      p.uni,
+      p.desc || '-',
+      fmt(p.pu),
+      fmt(p.pt)
+    ]);
+
+    doc.autoTable({
+      startY: 122,
+      head: [['CANT.', 'UNIDAD', 'DESCRIPCIÓN', 'P. UNIT.', 'IMPORTE']],
+      body: bodyRows,
+      theme: 'grid',
+      margin: { left: 14, right: 14 },
+      styles: {
+        font: 'helvetica',
+        fontSize: 9,
+        cellPadding: 3.2,
+        lineColor: grisLinea,
+        lineWidth: 0.25,
+        textColor: negro,
+        valign: 'middle'
+      },
+      headStyles: {
+        fillColor: verdeClaro,
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+        halign: 'center',
+        valign: 'middle'
+      },
+      alternateRowStyles: {
+        fillColor: grisFila
+      },
+      bodyStyles: {
+        fillColor: [255, 255, 255]
+      },
+      columnStyles: {
+        0: { cellWidth: 18, halign: 'center' },
+        1: { cellWidth: 24, halign: 'center' },
+        2: { cellWidth: 84, halign: 'left' },
+        3: { cellWidth: 28, halign: 'right' },
+        4: { cellWidth: 28, halign: 'right' }
+      }
+    });
+
+    let y = doc.lastAutoTable.finalY + 8;
+
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(123, y, 73, 22, 3, 3, 'FD');
+    doc.setDrawColor(...grisLinea);
+    doc.roundedRect(123, y, 73, 22, 3, 3, 'S');
+
+    doc.setFillColor(...verde);
+    doc.roundedRect(123, y, 73, 8, 3, 3, 'F');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(10);
+    doc.text('TOTAL GENERAL', 159.5, y + 5.3, { align: 'center' });
+
+    doc.setTextColor(...verde);
+    doc.setFont('times', 'bold');
+    doc.setFontSize(16);
+    doc.text(fmt(total), 159.5, y + 16, { align: 'center' });
+
+    if (obs) {
+      y += 30;
+
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(14, y, 182, 24, 3, 3, 'FD');
+      doc.setDrawColor(...grisLinea);
+      doc.roundedRect(14, y, 182, 24, 3, 3, 'S');
+
+      doc.setFillColor(...naranja);
+      doc.roundedRect(14, y, 182, 8, 3, 3, 'F');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(10);
+      doc.text('OBSERVACIONES', 20, y + 5.3);
+
+      doc.setTextColor(...negro);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      const obsLines = doc.splitTextToSize(obs, 172);
+      doc.text(obsLines, 20, y + 14);
+    }
+
+    doc.setTextColor(110, 110, 110);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(8.5);
+    doc.text('Documento referencial - Proforma comercial sin valor tributario.', 14, 287);
+
+    const nombreArchivo = `Proforma_${limpiarNombreArchivo(cliente)}_${fecha || 'sin_fecha'}.pdf`;
+    doc.save(nombreArchivo);
+
+    toast('✓ PDF descargado correctamente');
+  } catch (error) {
+    console.error(error);
+    toast('Ocurrió un error al generar el PDF', true);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14,2 14,8 20,8"/>
+        <line x1="12" y1="12" x2="12" y2="18"/>
+        <polyline points="9,15 12,18 15,15"/>
+      </svg>
+      Descargar PDF`;
+  }
+}
+
+function toast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

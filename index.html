@@ -52,7 +52,11 @@
     text-align:center;
   }
 
-  .login-logo svg { width:86px; height:86px; }
+  .login-logo img {
+    width:86px;
+    height:86px;
+    object-fit:contain;
+  }
 
   .login-brand {
     font-family:'Playfair Display',serif;
@@ -156,7 +160,13 @@
   }
 
   .navbar-brand { display:flex; align-items:center; gap:12px; }
-  .navbar-brand svg { width:38px; height:38px; }
+
+  .navbar-brand img {
+    width:38px;
+    height:38px;
+    object-fit:contain;
+    flex-shrink:0;
+  }
 
   .navbar-title {
     font-family:'Playfair Display',serif;
@@ -518,21 +528,10 @@
 </head>
 <body>
 
-<svg style="display:none">
-  <symbol id="logo-svg" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="46" fill="none" stroke="#f57f17"
-            stroke-width="7" stroke-dasharray="160 30" stroke-linecap="round"/>
-    <ellipse cx="35" cy="62" rx="20" ry="28" fill="#388e3c" transform="rotate(-25 35 62)"/>
-    <ellipse cx="65" cy="62" rx="20" ry="28" fill="#2e7d32" transform="rotate(25 65 62)"/>
-    <ellipse cx="50" cy="58" rx="14" ry="24" fill="#66bb6a"/>
-    <circle cx="50" cy="38" r="10" fill="#fdd835"/>
-  </symbol>
-</svg>
-
 <div id="loginScreen">
   <div class="login-card">
     <div class="login-logo">
-      <svg><use href="#logo-svg"/></svg>
+      <img src="logo.png" alt="Logo SurAndino" />
     </div>
     <div class="login-brand">SurAndino</div>
     <div class="login-sub">Productos Naturales</div>
@@ -560,7 +559,7 @@
 <div id="appScreen">
   <nav class="navbar">
     <div class="navbar-brand">
-      <svg><use href="#logo-svg"/></svg>
+      <img src="logo.png" alt="Logo SurAndino" />
       <div class="navbar-title">
         SurAndino
         <span>Productos Naturales</span>
@@ -574,7 +573,6 @@
       <h1>Nueva Proforma</h1>
       <p>Completa el formulario y descarga el PDF directamente desde el navegador.</p>
     </div>
-   
 
     <div class="card">
       <div class="card-title">Datos del cliente</div>
@@ -822,22 +820,14 @@ function limpiarNombreArchivo(texto) {
     .substring(0, 40);
 }
 
-function drawLogo(doc, x, y, scale = 1) {
-  doc.setDrawColor(245, 127, 23);
-  doc.setLineWidth(1.2);
-  doc.circle(x + 10 * scale, y + 10 * scale, 9 * scale);
-
-  doc.setFillColor(56, 142, 60);
-  doc.circle(x + 7 * scale, y + 13 * scale, 2.8 * scale, 'F');
-
-  doc.setFillColor(46, 125, 50);
-  doc.circle(x + 13 * scale, y + 13 * scale, 2.8 * scale, 'F');
-
-  doc.setFillColor(102, 187, 106);
-  doc.circle(x + 10 * scale, y + 12 * scale, 2.3 * scale, 'F');
-
-  doc.setFillColor(253, 216, 53);
-  doc.circle(x + 10 * scale, y + 6 * scale, 2 * scale, 'F');
+function cargarImagen(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('No se pudo cargar la imagen: ' + src));
+    img.src = src;
+  });
 }
 
 async function descargarPDF() {
@@ -885,16 +875,21 @@ async function descargarPDF() {
     doc.setFillColor(...verde);
     doc.rect(0, 0, pageWidth, 16, 'F');
 
-    drawLogo(doc, 12, 18, 1.2);
+    try {
+      const logo = await cargarImagen('logo.png');
+      doc.addImage(logo, 'PNG', 14, 18, 24, 24);
+    } catch (e) {
+      console.warn(e);
+    }
 
     doc.setTextColor(...verde);
     doc.setFont('times', 'bolditalic');
     doc.setFontSize(22);
-    doc.text('SurAndino', 36, 28);
+    doc.text('SurAndino', 40, 28);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
-    doc.text('Productos Naturales', 36, 34);
+    doc.text('Productos Naturales', 40, 34);
 
     doc.setDrawColor(...grisLinea);
     doc.setLineWidth(0.4);
